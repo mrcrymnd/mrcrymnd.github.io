@@ -249,7 +249,7 @@ a:not(.btn){font-weight:600;text-decoration:underline}a:not(.btn):hover{text-dec
 <sc-if value="{{ isStudentRotation }}">
 <sc-if value="{{ isPreview }}"><div class="alert alert-success d-flex align-items-center justify-content-between gap-3 flex-wrap mb-4" role="status"><span><strong>Preview.</strong> This is how students see this prompt in their rotation. Nothing you do here is saved.</span><button type="button" sc-camel-on-click="{{ exitPreview }}" class="btn btn-sm text-white" style="background:#1B6E3A;border-color:#1B6E3A">Exit preview</button></div></sc-if>
 <div class="d-flex justify-content-between align-items-end gap-3 flex-wrap mb-4">
-<div><div class="small text-secondary mb-1">{{ sRotationName }}</div><h1 class="h2 fw-bold mb-0">Rotation</h1></div>
+<div><div class="small text-secondary mb-1">{{ sRotationName }}</div><h1 class="h2 fw-bold mb-0">Case: Medicine</h1></div>
 <span class="badge text-bg-primary fs-6 fw-semibold">{{ stepLabel }}</span>
 </div>
 <sc-if value="{{ sEmpty }}"><div class="alert alert-light border text-center py-5 mb-0">Your rotation has no prompts yet.</div></sc-if>
@@ -396,6 +396,21 @@ a:not(.btn){font-weight:600;text-decoration:underline}a:not(.btn):hover{text-dec
 <sc-if value="{{ qs.dEmpty }}"><p class="text-secondary small text-center py-4 mb-0">No comments yet. Start the round.</p></sc-if>
 </div>
 </sc-for>
+</sc-if>
+
+<sc-if value="{{ mOrder }}">
+<div class="d-flex justify-content-between align-items-baseline gap-2 flex-wrap mb-3"><span class="h5 fw-semibold mb-0">{{ mTitle }}</span><span class="small text-secondary">Order set · plain text</span></div>
+<sc-if value="{{ hasOsInstr }}"><p class="mb-3" style="white-space:pre-wrap;text-wrap:pretty">{{ osInstr }}</p></sc-if>
+<label for="os-text" class="form-label fw-semibold">Your order set</label>
+<textarea id="os-text" rows="12" value="{{ osText }}" disabled="{{ osLocked }}" sc-camel-on-change="{{ onOsText }}" placeholder="Paste your order set here…" spellcheck="false" class="form-control font-monospace" style="font-size:14px"></textarea>
+<div class="form-text">Plain text only. You can paste it from a note or an email.</div>
+<div class="mt-3">
+<sc-if value="{{ osOpen }}"><div class="d-flex align-items-center gap-3 flex-wrap"><button type="button" sc-camel-on-click="{{ submitOs }}" class="btn btn-primary">Submit order set</button><sc-if value="{{ hasOsErr }}"><span role="alert" class="small text-danger fw-medium">{{ osErr }}</span></sc-if></div></sc-if>
+<sc-if value="{{ osSubmitted }}"><div class="alert alert-success mb-3" role="status">✓ Submitted {{ osSubTime }}. Your faculty will review it.</div>
+<sc-if value="{{ osReviewed }}"><div class="card"><div class="card-body"><div class="small fw-bold text-uppercase text-secondary mb-2" style="letter-spacing:.06em">Faculty feedback</div>
+<sc-if value="{{ hasOsRating }}"><div class="d-flex align-items-center gap-2 mb-2"><span dangerouslySetInnerHTML="{{ osRatingHtml }}"></span><span class="fw-semibold">{{ osRatingLabel }}</span></div></sc-if>
+<sc-if value="{{ hasOsComment }}"><p class="mb-0" style="white-space:pre-wrap;text-wrap:pretty">{{ osComment }}</p></sc-if></div></div></sc-if></sc-if>
+</div>
 </sc-if>
 
 <sc-if value="{{ mQuiz }}">
@@ -599,6 +614,43 @@ a:not(.btn){font-weight:600;text-decoration:underline}a:not(.btn):hover{text-dec
 <div class="list-group list-group-flush">
 <sc-for list="{{ insDefs }}" as="df"><div class="list-group-item py-3"><div class="row g-2"><div class="col-md-3 fw-semibold small">{{ df.term }}</div><div class="col-md-9 small text-secondary">{{ df.def }}</div></div></div></sc-for>
 </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isOsTab }}">
+<div class="card">
+<div class="card-header bg-white d-flex justify-content-between align-items-center gap-2 flex-wrap py-3">
+<div class="d-flex align-items-center gap-2"><h2 class="h6 fw-bold mb-0">Order sets</h2><span class="badge bg-secondary-subtle text-secondary-emphasis">{{ osCount }}</span></div>
+<div class="btn-group btn-group-sm" role="group" aria-label="Filter order sets"><sc-for list="{{ osFilters }}" as="ff"><button type="button" aria-pressed="{{ ff.pressed }}" sc-camel-on-click="{{ ff.onClick }}" class="btn {{ ff.cls }}">{{ ff.label }}</button></sc-for></div>
+</div>
+<div class="list-group list-group-flush">
+<sc-for list="{{ osRows }}" as="o" hint-placeholder-count="3">
+<div class="list-group-item py-3">
+<div class="d-flex gap-3 align-items-center flex-wrap">
+<span class="rounded-circle bg-primary-subtle text-primary-emphasis d-inline-flex align-items-center justify-content-center fw-bold flex-shrink-0" style="width:40px;height:40px;font-size:13px" aria-hidden="true">{{ o.initials }}</span>
+<div class="flex-grow-1" style="min-width:0"><div class="fw-semibold">{{ o.name }} <span class="small text-secondary fw-normal">· {{ o.team }}</span></div><div class="small text-secondary">{{ o.quiz }} · Submitted {{ o.time }}</div></div>
+<sc-if value="{{ o.hasRating }}"><div class="d-flex align-items-center gap-2"><span dangerouslySetInnerHTML="{{ o.ratingHtml }}"></span><span class="small fw-semibold">{{ o.ratingLabel }}</span></div></sc-if>
+<sc-if value="{{ o.commentOnly }}"><span class="badge bg-secondary-subtle text-secondary-emphasis">Comment only</span></sc-if>
+<sc-if value="{{ o.pending }}"><span class="badge text-bg-warning">Needs review</span></sc-if>
+<button type="button" sc-camel-on-click="{{ o.onToggle }}" aria-expanded="{{ o.open }}" aria-controls="{{ o.rid }}" class="btn btn-sm btn-outline-primary">{{ o.toggleLabel }}</button>
+</div>
+<sc-if value="{{ o.open }}"><div id="{{ o.rid }}" class="row g-3 g-xl-4 mt-1 border-top pt-3">
+<div class="col-12 col-xl-6">
+<div class="d-flex justify-content-between align-items-center mb-1"><span class="small text-secondary">Submitted order set</span><button type="button" sc-camel-on-click="{{ o.onCopy }}" class="btn btn-link btn-sm p-0">Copy text</button></div>
+<pre class="small mb-0 p-3 bg-body-tertiary rounded" style="white-space:pre-wrap;word-break:break-word;font-family:var(--bs-font-monospace)">{{ o.text }}</pre>
+</div>
+<div class="col-12 col-xl-6">
+<div class="small text-secondary mb-1" id="{{ o.rid }}-r">Rating</div>
+<div role="group" aria-labelledby="{{ o.rid }}-r" class="d-flex gap-2 flex-wrap mb-3"><sc-for list="{{ o.faces }}" as="f"><button type="button" aria-pressed="{{ f.pressed }}" sc-camel-on-click="{{ f.onClick }}" class="btn {{ f.cls }} d-flex align-items-center gap-2"><span dangerouslySetInnerHTML="{{ f.html }}"></span>{{ f.label }}</button></sc-for></div>
+<label for="{{ o.rid }}-c" class="form-label small text-secondary mb-1">Comments</label>
+<textarea id="{{ o.rid }}-c" rows="5" value="{{ o.comment }}" sc-camel-on-change="{{ o.onComment }}" placeholder="Add feedback for this student…" class="form-control"></textarea>
+<div class="d-flex justify-content-end mt-2"><button type="button" sc-camel-on-click="{{ o.onSave }}" class="btn btn-primary btn-sm">Save feedback</button></div>
+</div>
+</div></sc-if>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{ osEmpty }}"><div class="text-center text-secondary py-5">No order sets to show.</div></sc-if>
 </div>
 </sc-if>
 
@@ -998,7 +1050,7 @@ const KEY = 'ehospital-proto-v7';
 const TODAY = '2026-10-12';
 const STUDENT_ID = 'i1';
 const LEGACY_ROT = {r1:'fa1',r2:'fa2'};
-const rotLabel = f => 'Dr. '+f.name.trim().replace(/^Dr\.?\s+/,'').split(/\s+/).pop()+"'s Rotation";
+const rotLabel = f => 'Dr. '+f.name.trim().replace(/^Dr\.?\s+/,'').split(/\s+/).pop()+"'s Interns";
 const rotOptions = d => (d.faculty||[]).map(f=>({value:f.id,label:rotLabel(f)}));
 const STATUS = ['Active','Inactive'].map(v=>({value:v,label:v}));
 const FACULTY_STATUS = ['Faculty','Guest'].map(v=>({value:v,label:v}));
@@ -1045,7 +1097,16 @@ const DEMO_UNREAD = {
   b3:[{id:'d6',parent:'w2',author:"Sofia Rossi",role:'Intern',ts:'2026-10-19T16:05:00',up:2,down:0,text:"Agreed. The smart phrases for the review of systems saved me a lot of documentation time.",kw:["k4"]},
     {id:'d7',parent:null,author:"Ethan Nakamura",role:'Intern',ts:'2026-10-20T12:20:00',up:1,down:0,text:"I was surprised how much of the day is communication with nurses and families, not just writing orders.",kw:["k5"]}]};
 const SEED_READ = ['c3','c7','c8','c9','c10','f3'];
-const FB_TABS = [['comments','Comments'],['discussion','Rounds'],['teams','Teams'],['interns','Interns']];
+const OS_RATE = {bad:{label:'Unsatisfactory',color:'#E8710A'},ok:{label:'Acceptable',color:'#F2B705'},good:{label:'Satisfactory',color:'#2E9E4F'}};
+const faceSvg = (lv,sz=28) => { const c=OS_RATE[lv].color, m=lv==='good'?'M9 19c1.6 2.4 4 3.6 7 3.6s5.4-1.2 7-3.6':lv==='bad'?'M9 23c1.6-2.4 4-3.6 7-3.6s5.4 1.2 7 3.6':'M10 21h12'; return '<svg xmlns="http://www.w3.org/2000/svg" width="'+sz+'" height="'+sz+'" viewBox="0 0 32 32" role="img" aria-label="'+OS_RATE[lv].label+'" style="display:block"><circle cx="16" cy="16" r="14" fill="'+c+'" stroke="#1F2937" stroke-width="1.5"/><circle cx="11.5" cy="13" r="1.8" fill="#1F2937"/><circle cx="20.5" cy="13" r="1.8" fill="#1F2937"/><path d="'+m+'" fill="none" stroke="#1F2937" stroke-width="2" stroke-linecap="round"/></svg>'; };
+const OS_QUIZ = {id:'q3',title:'Admission order set',kind:'orderset',instructions:'Write the admission orders for this patient. Include admit to, diagnosis, condition, vitals, allergies, diet, IV fluids, labs, medications and consults.',passing:'',questions:[]};
+const SEED_OS = [
+  {id:'os1',quizId:'q3',internId:'i2',ts:'2026-10-21T09:10:00',rating:'good',comment:'Clear and complete. Nice use of hold parameters for the antihypertensive.',text:'Admit to: Medicine, telemetry\nDx: Community-acquired pneumonia\nCondition: Stable\nVitals: q4h, continuous pulse oximetry\nAllergies: NKDA\nDiet: Regular\nIV: NS at 75 mL/hr\nLabs: CBC, BMP in AM\nMeds:\n- Ceftriaxone 1 g IV q24h\n- Azithromycin 500 mg IV daily\n- Acetaminophen 650 mg PO q6h PRN fever\n- Lisinopril 10 mg PO daily, hold for SBP < 100\nConsults: None'},
+  {id:'os2',quizId:'q3',internId:'i3',ts:'2026-10-21T11:42:00',rating:'',comment:'',text:'Admit to Medicine floor\nDx: pneumonia\nVitals q shift\nDiet: regular\nCeftriaxone 1 g IV daily\nAzithromycin 500 mg IV daily\nLabs in AM'},
+  {id:'os3',quizId:'q3',internId:'i4',ts:'2026-10-21T14:05:00',rating:'',comment:'',text:'Admit to: Medicine, telemetry\nDx: CAP\nCondition: Fair\nVitals: q4h\nAllergies: Penicillin (rash)\nDiet: Cardiac\nIV: LR at 100 mL/hr\nLabs: CBC, BMP, lactate\nMeds:\n- Ceftriaxone 1 g IV q24h\n- Doxycycline 100 mg PO BID\n- Albuterol neb q4h PRN wheeze\nConsults: Pulmonology if no improvement in 48 h'},
+  {id:'os4',quizId:'q3',internId:'i5',ts:'2026-10-20T16:30:00',rating:'ok',comment:'Good start. Add allergies and a DVT prophylaxis order, and say how often you want labs.',text:'Admit to: Medicine\nDx: Pneumonia\nCondition: Stable\nVitals: q4h\nDiet: Regular\nMeds:\n- Ceftriaxone 1 g IV daily\n- Azithromycin 500 mg IV daily\nLabs: CBC, BMP'}
+];
+const FB_TABS = [['comments','Comments'],['orderset','Order Sets'],['discussion','Rounds'],['teams','Teams'],['interns','Interns']];
 const allComments = d => { const out=[]; (d.boards||[]).forEach(b=>{ const ps=b.posts||[]; ps.forEach(c=>{ if(c.role==='Faculty') return; out.push({b,c,parent:c.parent?ps.find(x=>x.id===c.parent):null}); }); }); return out.sort((x,y)=>Date.parse(y.c.ts)-Date.parse(x.c.ts)); };
 const kwMatch = (k,c) => (c.kw||[]).includes(k.id) || (c.text||'').toLowerCase().includes(k.word.toLowerCase());
 const FACULTY = 'Dr. Anika Patel';
@@ -1211,7 +1272,7 @@ const boardStatus = b => 'Open';
 const EXTRA_Q = {b1:[{id:'b1q2',text:'What information did you share when you escalated, and how did you share it?'},{id:'b1q3',text:'What would you do differently next time?'}]};
 const SEED_REQ = {p4:{reqOpen:true},p19:{reqOpen:true},p25:{reqAnswers:2,reqReplies:1},p28:{reqOpen:true}};
 const postQ = (b,c) => ((b.questions||[]).some(q=>q.id===c.qid)?c.qid:((b.questions||[{id:''}])[0]||{id:''}).id);
-const normData = d => ({...d,boards:(d.boards||[]).map(b=>{ let qs=b.questions; if(!qs||!qs.length) qs=[{id:b.id+'q1',text:b.starter||''}]; if(EXTRA_Q[b.id]&&qs.length===1&&!b.qSeeded) qs=[...qs,...EXTRA_Q[b.id]]; const {starter,...rest}=b; return {...rest,questions:qs,qSeeded:true}; }),prompts:(d.prompts||[]).map(p=>(!d.reqSeeded&&SEED_REQ[p.id])?{...p,...SEED_REQ[p.id]}:p),reqSeeded:true});
+const normData = d => ({...d,boards:(d.boards||[]).map(b=>{ let qs=b.questions; if(!qs||!qs.length) qs=[{id:b.id+'q1',text:b.starter||''}]; if(EXTRA_Q[b.id]&&qs.length===1&&!b.qSeeded) qs=[...qs,...EXTRA_Q[b.id]]; const {starter,...rest}=b; return {...rest,questions:qs,qSeeded:true}; }),prompts:(d.prompts||[]).map(p=>(!d.reqSeeded&&SEED_REQ[p.id])?{...p,...SEED_REQ[p.id]}:p).map(p=>(!d.osSeeded&&p.id==='p19')?{...p,mediaType:'quiz',mediaId:'q3',reqOpen:false}:p),quizzes:(()=>{ let qz=(d.quizzes||[]).map(q=>q.kind?q:{...q,kind:'quiz'}); if(!qz.some(q=>q.id===OS_QUIZ.id)) qz=[...qz,OS_QUIZ]; return qz; })(),orderSubs:d.orderSubs||SEED_OS,osSeeded:true,reqSeeded:true});
 const reqText = (d,p) => { const bd=p.mediaType==='board'?(d.boards||[]).find(x=>x.id===p.mediaId):null;
   if(bd){ const n=bd.questions.length, a=Math.min(n,p.reqAnswers||n); return 'Answer '+a+' of '+n+' question'+(n===1?'':'s')+(p.reqReplies?', reply to '+p.reqReplies+' classmate'+(p.reqReplies===1?'':'s'):''); }
   if(p.mediaType==='file') return p.reqOpen?'Must download the file':'None';
@@ -1275,18 +1336,20 @@ const ENT = {
     defaults:()=>({posts:[],questions:[{id:uid('q'),text:''}]}),
     sections:()=>[]},
   quiz:{coll:'quizzes',label:'Quiz',plural:'Quizzes',nameKey:'title',
-    fields:()=>[{key:'title',label:'Title',type:'text',required:true},{key:'passing',label:'Passing score (%)',type:'number'},
-      {key:'questions',label:'Questions',type:'questions',required:true,viewHide:true,hint:'Choose a type for each question. Click a letter to mark the correct answer.'}],
-    cols:['Title','Questions','Passing score'], cells:q=>[q.title,String((q.questions||[]).length),q.passing+'%'],
-    defaults:()=>({passing:'80',questions:[blankQ()]}),
-    sections:q=>[{title:'Questions',empty:'No questions yet.',items:(q.questions||[]).map((x,i)=>({title:(i+1)+'. '+x.text,meta:qType(x)==='essay'?'Open-ended answer, not scored':'Answer: '+LETTERS[x.correct]+'. '+(x.options[x.correct]||''),tag:qTypeLabel(x)}))}]}
+    fields:()=>[{key:'title',label:'Title',type:'text',required:true},{key:'kind',label:'Type',type:'select',required:true,options:[{value:'quiz',label:'Quiz'},{value:'orderset',label:'Order Set'}]},
+      {key:'instructions',label:'Instructions',type:'textarea',only:'orderset',hint:'Tell students what the order set should include. Students paste plain text and submit it for faculty review.'},
+      {key:'passing',label:'Passing score (%)',type:'number',only:'quiz'},
+      {key:'questions',label:'Questions',type:'questions',required:true,viewHide:true,only:'quiz',hint:'Choose a type for each question. Click a letter to mark the correct answer.'}],
+    cols:['Title','Type','Questions','Passing score'], cells:q=>q.kind==='orderset'?[q.title,'Order Set','—','—']:[q.title,'Quiz',String((q.questions||[]).length),q.passing+'%'],
+    defaults:()=>({kind:'quiz',passing:'80',instructions:'',questions:[blankQ()]}),
+    sections:q=>q.kind==='orderset'?[{title:'Instructions',empty:'No instructions yet.',items:q.instructions?[{title:q.instructions}]:[]}]:[{title:'Questions',empty:'No questions yet.',items:(q.questions||[]).map((x,i)=>({title:(i+1)+'. '+x.text,meta:qType(x)==='essay'?'Open-ended answer, not scored':'Answer: '+LETTERS[x.correct]+'. '+(x.options[x.correct]||''),tag:qTypeLabel(x)}))}]}
 };
 const listRoute = k => (k==='team'||k==='intern'||k==='faculty') ? {page:'interns',tab:k} : {page:'rotation',tab:k};
 const baseCrumbs = k => {
-  if (k==='team') return [['Members',{page:'interns',tab:'team'}],['Teams',{page:'interns',tab:'team'}]];
-  if (k==='intern') return [['Members',{page:'interns',tab:'team'}],['Interns',{page:'interns',tab:'intern'}]];
-  if (k==='faculty') return [['Members',{page:'interns',tab:'team'}],['Faculty',{page:'interns',tab:'faculty'}]];
-  return [['Case: Medicine',{page:'rotation',tab:'prompt'}],[ROT_TABS.find(t=>t[0]===k)[1],{page:'rotation',tab:k}]];
+  if (k==='team') return [['Teams Builder',{page:'interns',tab:'team'}],['Teams',{page:'interns',tab:'team'}]];
+  if (k==='intern') return [['Teams Builder',{page:'interns',tab:'team'}],['Interns',{page:'interns',tab:'intern'}]];
+  if (k==='faculty') return [['Teams Builder',{page:'interns',tab:'team'}],['Faculty',{page:'interns',tab:'faculty'}]];
+  return [['Case Creator',{page:'rotation',tab:'prompt'}],[ROT_TABS.find(t=>t[0]===k)[1],{page:'rotation',tab:k}]];
 };
 
 class Component extends DCLogic {
@@ -1338,13 +1401,13 @@ class Component extends DCLogic {
   updateQs(fn){ this.setState(s=>({draft:{...s.draft,questions:fn(s.draft.questions.map(q=>({...q,options:[...q.options]})))},errors:{...s.errors,questions:null}})); }
   save(){
     const {route,draft,data}=this.state, k=route.ent, e=ENT[k], errors={};
-    e.fields(data).forEach(f=>{ if(['questions','media','reqs','roundQs','extras'].includes(f.type)) return; const v=draft[f.key]; if(f.required && (!v || !String(v).trim() || v==='https://')) errors[f.key]=f.label+' is required.'; });
+    e.fields(data).filter(f=>!f.only||f.only===(draft.kind||'quiz')).forEach(f=>{ if(['questions','media','reqs','roundQs','extras'].includes(f.type)) return; const v=draft[f.key]; if(f.required && (!v || !String(v).trim() || v==='https://')) errors[f.key]=f.label+' is required.'; });
     if(k==='intern' && draft.email && !/^\S+@\S+\.\S+$/.test(draft.email)) errors.email='Enter a valid email address.';
     if(k==='url' && draft.url && draft.url!=='https://' && !/^https?:\/\/\S+\.\S+/.test(draft.url)) errors.url='Enter a full URL starting with https://';
     if(k==='prompt' && draft.mediaType && (!draft.mediaId||draft.mediaId==='__new')) errors.media=draft.mediaId==='__new'?'Create the new round first, or choose an existing one.':'Choose which item to attach.';
     if(k==='prompt' && draft.mediaType==='board'){ const bd=data.boards.find(x=>x.id===draft.mediaId); if(bd&&Number(draft.reqAnswers)>bd.questions.length) errors.reqs='This round only has '+bd.questions.length+' question'+(bd.questions.length===1?'':'s')+'.'; if(Number(draft.reqAnswers)<0||Number(draft.reqReplies)<0) errors.reqs='Requirements can’t be negative.'; }
     if(k==='board'){ const qs=draft.questions||[]; if(!qs.length||qs.some(q=>!(q.text||'').trim())) errors.questions='Add at least one question, and fill in every question.'; }
-    if(k==='quiz'){
+    if(k==='quiz'&&draft.kind!=='orderset'){
       if(draft.passing!=='' && (Number(draft.passing)<0||Number(draft.passing)>100)) errors.passing='Passing score must be between 0 and 100.';
       const qs=draft.questions||[];
       if(!qs.length) errors.questions='Add at least one question.';
@@ -1355,7 +1418,7 @@ class Component extends DCLogic {
     const rec={...draft}; ['order','passing','reqAnswers','reqReplies'].forEach(n=>{ if(n in rec) rec[n]=Number(rec[n])||0; });
     delete rec.newTitle; delete rec.newQ;
     if(k==='board') rec.questions=rec.questions.map(q=>({id:q.id,text:q.text.trim()}));
-    if(k==='quiz') rec.questions=rec.questions.map(q=>({type:qType(q),text:q.text.trim(),options:q.options.map(o=>o.trim()),correct:q.correct}));
+    if(k==='quiz'&&rec.kind==='orderset'){ rec.questions=[]; rec.passing=''; rec.instructions=(rec.instructions||'').trim(); } else if(k==='quiz') rec.questions=rec.questions.map(q=>({type:qType(q),text:q.text.trim(),options:q.options.map(o=>o.trim()),correct:q.correct}));
     const members=rec.members; delete rec.members;
     const isNew=route.page==='add'; const id=isNew?uid(k[0]):route.id; rec.id=id;
     if(isNew && k==='intern') rec.progress=0;
@@ -1443,9 +1506,9 @@ class Component extends DCLogic {
     const unrep=unrepliedPosts(d), uList=unreadPosts(d), uSet=new Set(uList.map(x=>x.c.id)), allC=allComments(d);
     const cRow=({b,c,parent})=>({author:c.author,initials:initials(c.author),context:parent?'replied to '+parent.author:'posted a new comment',board:b.title,onRound:go({page:'view',ent:'board',id:b.id}),snippet:snippet(c.text),time:fmtTs(c.ts),isNew:uSet.has(c.id),onView:()=>this.openPost(b.id,c.id),onMarkRead:()=>this.markRead([c.id]),replyId:'fr-'+c.id,fullText:c.text,replyOpen:s.fcOpen===c.id,replyClosed:s.fcOpen!==c.id,replied:!!(s.fcReplied||{})[c.id]||facRep.has(c.id),btnClass:(s.fcReplied||{})[c.id]||facRep.has(c.id)?'text-white':'btn-primary',btnClass2:(s.fcReplied||{})[c.id]||facRep.has(c.id)?'text-white':'btn-secondary',btnStyle:(s.fcReplied||{})[c.id]||facRep.has(c.id)?{background:'#1B6E3A',borderColor:'#1B6E3A'}:{},notReplied:!((s.fcReplied||{})[c.id]||facRep.has(c.id)),closedLabel:(s.fcReplied||{})[c.id]||facRep.has(c.id)?'Replied':'Reply now',openLabel:(s.fcReplied||{})[c.id]||facRep.has(c.id)?'Replied':'Close reply',draft:(s.fcDrafts||{})[c.id]||'',onDraft:e=>{ const v=e.target.value; this.setState(st=>({fcDrafts:{...st.fcDrafts,[c.id]:v}})); },onToggleReply:()=>this.setState({fcOpen:s.fcOpen===c.id?null:c.id}),onSend:()=>{ if(this.addComment(b.id,c.id,(this.state.fcDrafts||{})[c.id],{name:facultyName,role:'Faculty'})) this.setState(st=>({fcReplied:{...st.fcReplied,[c.id]:true}})); }});
     const cLink=x=>({title:snippet(x.c.text),meta:x.c.author+' · '+(x.parent?'replied to '+x.parent.author:'new comment')+' · '+x.b.title,date:fmtTs(x.c.ts),onClick:()=>this.openPost(x.b.id,x.c.id)});
-    const nav=[['feedback','Feedback',{page:'feedback',tab:'comments',filter:unrep.length?'unread':'all'}],['rotation','Case: Medicine',{page:'rotation'}],['interns','Members',{page:'interns'}],['insights','Insights',{page:'insights'}],['about','About R4R Handoff',{page:'about'}]]
+    const nav=[['feedback','Feedback Monitor',{page:'feedback',tab:'comments',filter:unrep.length?'unread':'all'}],['rotation','Case Creator',{page:'rotation'}],['interns','Teams Builder',{page:'interns'}],['insights','Insights Dashboard',{page:'insights'}],['about','About R4R Handoff',{page:'about'}]]
       .map(([k,label,route])=>{ const nb=k==='feedback'?unrep.length:0; return {label,active:sec===k,inactive:sec!==k,onClick:go(route),hasBadge:nb>0,badge:String(nb),badgeLabel:nb+' unreplied'}; });
-    const studentNav=[['studentHome','Home'],['studentRotation','Rotation'],['about','About']].map(([k,label])=>({label,active:p===k,inactive:p!==k,onClick:go({page:k})}));
+    const studentNav=[['studentHome','Home'],['studentRotation','Case: Medicine'],['about','About']].map(([k,label])=>({label,active:p===k,inactive:p!==k,onClick:go({page:k})}));
 
     let title='',sub='',crumbs=[],tabs=null,lists=null,headerAction=null,headerActionLabel='';
     const tName=it=>it[ENT[r.ent].nameKey];
@@ -1463,25 +1526,25 @@ class Component extends DCLogic {
         isEmpty:!items.length,emptyText:'No '+e.plural.toLowerCase()+' yet.'}; };
     const ps=sortedPrompts(d), N=ps.length;
 
-    if(p==='interns'){ const tab=MEMBER_TABS.some(t=>t[0]===r.tab)?r.tab:'team'; title='Members'; sub='Teams, interns and faculty in your rotations.';
-      crumbs=[['Members',{page:'interns',tab:'team'}],[MEMBER_TABS.find(t=>t[0]===tab)[1]]];
+    if(p==='interns'){ const tab=MEMBER_TABS.some(t=>t[0]===r.tab)?r.tab:'team'; title='Teams Builder'; sub='Teams, interns and faculty in your rotations.';
+      crumbs=[['Teams Builder',{page:'interns',tab:'team'}],[MEMBER_TABS.find(t=>t[0]===tab)[1]]];
       tabs=MEMBER_TABS.map(([k,l])=>({label:l,count:String(d[ENT[k].coll].length),active:k===tab,inactive:k!==tab,onClick:go({page:'interns',tab:k})}));
       lists=[listFor(tab)]; }
-    if(p==='rotation'){ const tab=ROT_TABS.some(t=>t[0]===r.tab)?r.tab:'prompt'; title='Case: Medicine'; sub='Build the prompt sequence and the media that supports it.';
-      crumbs=[['Case: Medicine',{page:'rotation',tab:'prompt'}],[ROT_TABS.find(t=>t[0]===tab)[1]]];
+    if(p==='rotation'){ const tab=ROT_TABS.some(t=>t[0]===r.tab)?r.tab:'prompt'; title='Case Creator'; sub='Build the prompt sequence and the media that supports it.';
+      crumbs=[['Case Creator',{page:'rotation',tab:'prompt'}],[ROT_TABS.find(t=>t[0]===tab)[1]]];
       tabs=ROT_TABS.map(([k,l])=>({label:l,count:String(d[ENT[k].coll].length),active:k===tab,inactive:k!==tab,onClick:go({page:'rotation',tab:k})}));
       lists=[listFor(tab)]; }
-    if(p==='prompts'){ title='Prompt Sequence'; sub='Ordered prompts interns work through during the rotation.'; crumbs=[['Case: Medicine',{page:'rotation'}],['Prompt Sequence']]; lists=[listFor('prompt')]; }
+    if(p==='prompts'){ title='Prompt Sequence'; sub='Ordered prompts interns work through during the rotation.'; crumbs=[['Case Creator',{page:'rotation'}],['Prompt Sequence']]; lists=[listFor('prompt')]; }
     if(p==='media'){ const tab=r.tab||'file'; title='Prompt Media'; sub='Files, links, rounds and quizzes that can be attached to prompts.';
-      crumbs=[['Case: Medicine',{page:'rotation'}],['Prompt Media',{page:'media',tab:'file'}],[MEDIA_TABS.find(t=>t[0]===tab)[1]]];
+      crumbs=[['Case Creator',{page:'rotation'}],['Prompt Media',{page:'media',tab:'file'}],[MEDIA_TABS.find(t=>t[0]===tab)[1]]];
       tabs=MEDIA_TABS.map(([k,l])=>({label:l,count:String(d[ENT[k].coll].length),active:k===tab,inactive:k!==tab,onClick:go({page:'media',tab:k})}));
       lists=[listFor(tab)]; }
-    if(p==='insights'){ title='Insights'; sub='How interns are progressing, how they engage, and how quickly faculty respond.'; crumbs=[['Insights']]; }
+    if(p==='insights'){ title='Insights Dashboard'; sub='How interns are progressing, how they engage, and how quickly faculty respond.'; crumbs=[['Insights Dashboard']]; }
     let fcFilter='all', fbTab='comments';
     if(p==='feedback'){ const tab=(r.tab==='unread'||r.tab==='threads')?'comments':(FB_TABS.some(t=>t[0]===r.tab)?r.tab:'comments'); fcFilter=(r.filter==='unread'||r.tab==='unread')?'unread':'all';
-      fbTab=tab; title='Feedback'; sub='Intern comments from rounds, grouped by team, round and intern.';
-      crumbs=[['Feedback',{page:'feedback',tab:'comments'}],[FB_TABS.find(t=>t[0]===tab)[1]]];
-      const counts={comments:allC.length,discussion:d.boards.reduce((n,b)=>n+(b.posts||[]).length,0),teams:d.teams.length,interns:d.interns.length};
+      fbTab=tab; title='Feedback Monitor'; sub='Intern comments from rounds, grouped by team, round and intern.';
+      crumbs=[['Feedback Monitor',{page:'feedback',tab:'comments'}],[FB_TABS.find(t=>t[0]===tab)[1]]];
+      const counts={comments:allC.length,discussion:d.boards.reduce((n,b)=>n+(b.posts||[]).length,0),orderset:(d.orderSubs||[]).length,teams:d.teams.length,interns:d.interns.length};
       tabs=FB_TABS.map(([k,l])=>({label:l,count:String(counts[k]),active:k===tab,inactive:k!==tab,onClick:go({page:'feedback',tab:k})}));
       const mk=(t,cols,items,cells,route)=>({title:t,count:String(items.length),hasAdd:false,cols,isEmpty:!items.length,emptyText:'Nothing here yet.',
         rows:items.map(it=>({onClick:go(route(it)),cells:cells(it).map((x,i)=>({text:x,strong:false,plain:i!==0,link:i===0,onOpen:ev=>{ if(ev&&ev.stopPropagation) ev.stopPropagation(); go(route(it))(); }}))}))});
@@ -1495,27 +1558,27 @@ class Component extends DCLogic {
     { const homeLbl='Home', homeRt={page:'studentHome'};
       if(p==='studentHome') crumbs=[[homeLbl]];
       if(p==='about') crumbs=isFaculty?[['About R4R Handoff']]:[[homeLbl,homeRt],['About R4R Handoff']];
-      if(p==='studentRotation'){ const sp=sortedPrompts(d)[Math.max(0,s.step||0)]; crumbs=[[homeLbl,homeRt],['Rotation',{page:'studentRotation'}],[sp?'Prompt '+((s.step||0)+1)+': '+sp.title:'Prompts']]; } }
+      if(p==='studentRotation'){ const sp=sortedPrompts(d)[Math.max(0,s.step||0)]; crumbs=[[homeLbl,homeRt],['Case: Medicine',{page:'studentRotation'}],[sp?'Prompt '+((s.step||0)+1)+': '+sp.title:'Prompts']]; } }
     let thread=null, fbStats=[], fbThreads=[];
     if(p==='fbIntern'){ const it=d.interns.find(i=>i.id===r.id)||d.interns[0]; const cm=allC.filter(x=>x.c.author===it.name);
-      title=it.name; sub=teamName(d,it.team); crumbs=[['Feedback',{page:'feedback',tab:'comments'}],['Interns',{page:'feedback',tab:'interns'}],[it.name]];
+      title=it.name; sub=teamName(d,it.team); crumbs=[['Feedback Monitor',{page:'feedback',tab:'comments'}],['Interns',{page:'feedback',tab:'interns'}],[it.name]];
       fbStats=[{label:'Comments',value:String(cm.length)},{label:'Likes received',value:String(cm.reduce((a,x)=>a+(x.c.up||0),0))},{label:'Rotation progress',value:Math.min(it.progress||0,N)+' of '+N}];
       fbThreads=cm.map(cLink); }
     let fbTeamGroups=[];
     if(p==='fbTeam'){ const tm=d.teams.find(t=>t.id===r.id)||d.teams[0]; const members=d.interns.filter(i=>i.team===tm.id).sort((a,b)=>a.name.localeCompare(b.name));
-      title=tm.name; sub=rotName(d,tm.rotation); crumbs=[['Feedback',{page:'feedback',tab:'comments'}],['Teams',{page:'feedback',tab:'teams'}],[tm.name]];
+      title=tm.name; sub=rotName(d,tm.rotation); crumbs=[['Feedback Monitor',{page:'feedback',tab:'comments'}],['Teams',{page:'feedback',tab:'teams'}],[tm.name]];
       const names=new Set(members.map(i=>i.name));
       fbStats=[{label:'Interns',value:String(members.length)},{label:'Comments',value:String(allC.filter(x=>names.has(x.c.author)).length)},{label:'Unread',value:String(uList.filter(x=>names.has(x.c.author)).length)}];
       fbTeamGroups=members.map(i=>{ const cm=allC.filter(x=>x.c.author===i.name); return {name:i.name,count:cm.length+' comment'+(cm.length===1?'':'s'),onOpen:go({page:'fbIntern',id:i.id}),comments:cm.map(cLink),none:!cm.length}; }); }
     if(p==='fbKeyword'){ const k=d.keywords.find(x=>x.id===r.id)||d.keywords[0]; const cm=allC.filter(x=>kwMatch(k,x.c));
-      title='“'+k.word+'”'; sub='Keyword'; crumbs=[['Feedback',{page:'feedback',tab:'comments'}],['Keywords',{page:'feedback',tab:'keywords'}],[k.word]];
+      title='“'+k.word+'”'; sub='Keyword'; crumbs=[['Feedback Monitor',{page:'feedback',tab:'comments'}],['Keywords',{page:'feedback',tab:'keywords'}],[k.word]];
       fbStats=[{label:'Comments',value:String(cm.length)},{label:'Interns',value:String(new Set(cm.map(x=>x.c.author)).size)}];
       fbThreads=cm.map(cLink); }
 
     const crumbVals=crumbs.map((c,i)=>{ const isLink=!!c[1]&&i<crumbs.length-1; return {label:c[0],notFirst:i>0,isLink,isCurrent:!isLink,onClick:c[1]?go(c[1]):null}; });
 
     let formFields=[];
-    if((p==='add'||p==='edit')&&s.draft){ formFields=ent.fields(d).map(f=>{ const v=s.draft[f.key]; const err=s.errors[f.key];
+    if((p==='add'||p==='edit')&&s.draft){ formFields=ent.fields(d).filter(f=>!f.only||f.only===(s.draft.kind||'quiz')).map(f=>{ const v=s.draft[f.key]; const err=s.errors[f.key];
       const base={label:f.label,required:!!f.required,placeholder:f.placeholder||'',hint:f.hint||'',hasHint:!!f.hint,error:err||'',hasError:!!err,fid:'fld-'+f.key,lid:'lbl-'+f.key,hid:'hint-'+f.key,eid:'err-'+f.key,dby:[err?'err-'+f.key:'',f.hint?'hint-'+f.key:''].filter(Boolean).join(' '),
         isInput:['text','email','url','number','date'].includes(f.type),isTextarea:f.type==='textarea',isSelect:f.type==='select',isMulti:f.type==='multi',isFile:f.type==='file',
         isMediaPick:f.type==='media',isExtras:f.type==='extras',isQuestions:f.type==='questions',isReqs:f.type==='reqs',isRoundQs:f.type==='roundQs',isToggle:f.type==='toggle',on:!!v,off:!v,toggleText:v?f.onLabel:f.offLabel,onToggle:()=>this.setDraft({[f.key]:!v},f.key),
@@ -1560,7 +1623,7 @@ class Component extends DCLogic {
 
     let viewRows=[], viewSections=[];
     if(p==='view'){ const it=this.withVirtual(r.ent,item);
-      viewRows=ent.fields(d).filter(f=>!f.viewHide).map(f=>{ const v=it[f.key]; let out;
+      viewRows=ent.fields(d).filter(f=>!f.viewHide&&(!f.only||f.only===(it.kind||'quiz'))).map(f=>{ const v=it[f.key]; let out;
         if(f.type==='select') out=(f.options.find(o=>o.value===v)||{label:'—'}).label;
         else if(f.type==='date') out=fmtDate(v);
         else if(f.type==='toggle') out=v?'Locked. Students can’t open this prompt or any after it.':'Unlocked';
@@ -1600,7 +1663,7 @@ class Component extends DCLogic {
     const xs=(s.xSel&&cur&&s.xSel.pid===cur.id)?s.xSel:null, xm=xs?(d[MEDIA_COLL[xs.type]]||[]).find(y=>y.id===xs.id):null;
     const m=xm||pm, mt=xm?xs.type:pmt;
     let qItems=[], quizVals={quizOpen:false,quizPassed:false,quizFailed:false,quizResultText:'',quizMeta:''};
-    if(mt==='quiz'){ const qs=this.quizState(m.id); const n=m.questions.length;
+    if(mt==='quiz'&&m.kind!=='orderset'){ const qs=this.quizState(m.id); const n=m.questions.length;
       qItems=m.questions.map((q,qi)=>({num:String(qi+1),text:q.text,isEssay:qType(q)==='essay',essay:typeof qs.answers[qi]==='string'?qs.answers[qi]:'',essayLocked:qs.submitted,onEssay:e=>{ const v=e.target.value; if(!qs.submitted) this.setQuiz(m.id,{...qs,answers:{...qs.answers,[qi]:v}}); },opts:(qType(q)==='essay'?[]:q.options).map((o,oi)=>({o,oi})).filter(x=>x.o).map(({o,oi})=>{ const sel=qs.answers[qi]===oi, sub=qs.submitted;
         return {letter:LETTERS[oi],label:o,onPick:()=>{ if(!sub) this.setQuiz(m.id,{...qs,answers:{...qs.answers,[qi]:oi}}); },
           neutral:!sub&&!sel,selected:!sub&&sel,correct:sub&&oi===q.correct,wrong:sub&&sel&&oi!==q.correct,locked:sub&&!sel&&oi!==q.correct}; })}));
@@ -1609,6 +1672,12 @@ class Component extends DCLogic {
         quizResultText:nG?'You scored '+pct+'% ('+score+' of '+nG+(nG<n?' scored questions':'')+'). '+(passed?'Passed.':'The passing score is '+m.passing+'%.'):'Your answers were submitted.',
         submitQuiz:()=>{ if(m.questions.some((q,qi)=>qType(q)==='essay'?!String(qs.answers[qi]||'').trim():qs.answers[qi]==null)){ this.setState({quizError:'Answer every question before submitting.'}); return; } this.setQuiz(m.id,{...qs,submitted:true}); },
         retakeQuiz:()=>this.setQuiz(m.id,{answers:{},submitted:false})}; }
+    let osVals={mOrder:false};
+    if(mt==='quiz'&&m&&m.kind==='orderset'){ const sub=(d.orderSubs||[]).find(x=>x.quizId===m.id&&x.internId===me.id), dTxt=(s.osDraft||{})[m.id]||'', pvw=!!(s.previewId&&s.role==='faculty'), R=sub&&sub.rating?OS_RATE[sub.rating]:null;
+      osVals={mOrder:true,osInstr:m.instructions||'',hasOsInstr:!!m.instructions,osText:sub?sub.text:dTxt,osLocked:!!sub,osOpen:!sub,osSubmitted:!!sub,osSubTime:sub?fmtTs(sub.ts):'',osErr:s.osErr||'',hasOsErr:!!s.osErr,
+        onOsText:e=>{ const v=e.target.value; this.setState(st=>({osDraft:{...(st.osDraft||{}),[m.id]:v},osErr:''})); },
+        submitOs:()=>{ const t=dTxt.trim(); if(!t){ this.setState({osErr:'Paste or type your order set before submitting.'}); return; } if(pvw){ this.flash('Preview only. Nothing was submitted.'); return; } this.setState(st=>({data:{...st.data,orderSubs:[...(st.data.orderSubs||[]),{id:uid('os'),quizId:m.id,internId:me.id,text:t,ts:new Date().toISOString(),rating:'',comment:''}]}})); this.flash('Order set submitted'); },
+        osReviewed:!!(sub&&(sub.rating||sub.comment)),hasOsRating:!!R,osRatingHtml:{__html:R?faceSvg(sub.rating,28):''},osRatingLabel:R?R.label:'',hasOsComment:!!(sub&&sub.comment),osComment:sub?sub.comment:''}; }
 
     const opened=s.opened||{}, reqs=[];
     if(cur&&pmt==='file'&&cur.reqOpen) reqs.push({label:'Download the file',met:!!opened[cur.id]});
@@ -1618,7 +1687,7 @@ class Component extends DCLogic {
       if(need>0) reqs.push({label:'Answer '+need+' of '+nq+' question'+(nq===1?'':'s')+' ('+Math.min(ans,need)+'/'+need+')',met:ans>=need});
       const nr=cur.reqReplies||0, rep=mine.filter(c=>{ const pp=c.parent&&(pm.posts||[]).find(x=>x.id===c.parent); return pp&&pp.role==='Intern'&&pp.author!==me.name; }).length;
       if(nr>0) reqs.push({label:'Reply to '+nr+' classmate'+(nr===1?'':'s')+' ('+Math.min(rep,nr)+'/'+nr+')',met:rep>=nr}); }
-    if(cur&&pmt==='quiz'){ const qq=this.quizState(pm.id), nQ=pm.questions.filter(q=>qType(q)!=='essay').length, sc=pm.questions.filter((q,qi)=>qType(q)!=='essay'&&qq.answers[qi]===q.correct).length; reqs.push({label:nQ?'Pass the quiz ('+pm.passing+'% to pass)':'Submit the quiz',met:qq.submitted&&(!nQ||Math.round(sc/nQ*100)>=pm.passing)}); }
+    if(cur&&pmt==='quiz'&&pm.kind==='orderset'){ reqs.push({label:'Submit your order set',met:!!(d.orderSubs||[]).find(x=>x.quizId===pm.id&&x.internId===me.id)}); } else if(cur&&pmt==='quiz'){ const qq=this.quizState(pm.id), nQ=pm.questions.filter(q=>qType(q)!=='essay').length, sc=pm.questions.filter((q,qi)=>qType(q)!=='essay'&&qq.answers[qi]===q.correct).length; reqs.push({label:nQ?'Pass the quiz ('+pm.passing+'% to pass)':'Submit the quiz',met:qq.submitted&&(!nQ||Math.round(sc/nQ*100)>=pm.passing)}); }
     const reqTry=s.reqTry===step, reqVals=reqs.map(r=>({label:r.label,met:r.met,pending:!r.met&&!reqTry,alert:!r.met&&reqTry}));
     const blockNext=()=>{ if(reqs.some(r=>!r.met)){ this.setState({reqTry:step}); this.flash('Complete the requirements to continue'); return true; } return false; };
     thread=null;
@@ -1626,6 +1695,17 @@ class Component extends DCLogic {
     const tPrompt=thread?d.prompts.find(x=>x.id===thread.prompt):null;
     const tBoard=thread?(()=>{ const id=thread.board||THREAD_BOARD[thread.id]||(tPrompt&&tPrompt.mediaType==='board'?tPrompt.mediaId:null); return id?d.boards.find(b=>b.id===id):null; })():null;
     const uRow=({b,c,parent})=>({author:c.author,initials:initials(c.author),context:parent?'replied to '+parent.author:'posted a new comment',board:b.title,snippet:snippet(c.text),time:fmtTs(c.ts),onView:()=>this.openPost(b.id,c.id),onMarkRead:()=>this.markRead([c.id])});
+    const osF=s.osFilter||'all', osAll=[...(d.orderSubs||[])].sort((a,b)=>Date.parse(b.ts)-Date.parse(a.ts)), osPend=osAll.filter(x=>!x.rating&&!x.comment).length, osShown=osAll.filter(x=>osF==='all'||(!x.rating&&!x.comment)), osForm=s.osForm||{};
+    const fbOs={osCount:String(osAll.length),osEmpty:!osShown.length,
+      osFilters:[['all','All ('+osAll.length+')'],['pending','Needs review ('+osPend+')']].map(([k,l])=>({label:l,cls:osF===k?'btn-primary':'btn-outline-secondary',pressed:osF===k,onClick:()=>this.setState({osFilter:k})})),
+      osRows:osShown.map(x=>{ const it=d.interns.find(i=>i.id===x.internId)||{name:'Unknown',team:''}, qz=(d.quizzes||[]).find(q=>q.id===x.quizId), open=!!(s.osOpen||{})[x.id], f=osForm[x.id]||{rating:x.rating||'',comment:x.comment||''}, R=x.rating?OS_RATE[x.rating]:null, reviewed=!!(x.rating||x.comment);
+        return {rid:'os-'+x.id,name:it.name,initials:initials(it.name),team:teamName(d,it.team),quiz:qz?qz.title:'Order set',time:fmtTs(x.ts),text:x.text,open,toggleLabel:open?'Close':(reviewed?'View feedback':'Review'),
+          onToggle:()=>this.setState(st=>({osOpen:{...(st.osOpen||{}),[x.id]:!(st.osOpen||{})[x.id]}})),
+          hasRating:!!R,ratingHtml:{__html:R?faceSvg(x.rating,26):''},ratingLabel:R?R.label:'',pending:!reviewed,commentOnly:reviewed&&!R,
+          onCopy:()=>{ try{ navigator.clipboard.writeText(x.text); this.flash('Order set copied'); }catch(e){ this.flash('Select the text and copy it'); } },
+          faces:['bad','ok','good'].map(k=>({label:OS_RATE[k].label,html:{__html:faceSvg(k,30)},pressed:f.rating===k,cls:f.rating===k?'btn-primary':'btn-outline-secondary',onClick:()=>this.setState(st=>({osForm:{...(st.osForm||{}),[x.id]:{...f,rating:f.rating===k?'':k}}}))})),
+          comment:f.comment,onComment:e=>{ const v=e.target.value; this.setState(st=>({osForm:{...(st.osForm||{}),[x.id]:{...f,comment:v}}})); },
+          onSave:()=>{ const cur=(this.state.osForm||{})[x.id]||f; this.setState(st=>({data:{...st.data,orderSubs:st.data.orderSubs.map(y=>y.id===x.id?{...y,rating:cur.rating,comment:(cur.comment||'').trim()}:y)}})); this.flash('Feedback saved'); }}; })};
     const dtKey=s.dtKey||'team', dtDir=s.dtDir||'asc';
     let dtRows=[], dtExport=()=>{};
     if(p==='feedback'&&fbTab==='discussion'){
@@ -1697,7 +1777,7 @@ class Component extends DCLogic {
       {term:'Time to first reply',def:'Time from a student comment to the earliest faculty reply anywhere beneath it. The median is used so a few very slow replies don’t skew the number.'},
       {term:'Waiting',def:'Student comments with no faculty reply yet, measured against the newest comment on the platform.'}];
     const loginRole=s.loginRole||'faculty';
-    this._docTitle=title||({studentHome:'Home',studentRotation:'Rotation',about:'About R4R Handoff',landing:'Welcome',login:loginRole==='faculty'?'Faculty sign in':'Student sign in',insights:'Insights'}[p])||'R4R Handoff';
+    this._docTitle=title||({studentHome:'Home',studentRotation:'Case: Medicine',about:'About R4R Handoff',landing:'Welcome',login:loginRole==='faculty'?'Faculty sign in':'Student sign in',insights:'Insights Dashboard'}[p])||'R4R Handoff';
     const discBoard=(p==='studentRotation'&&mt==='board')?m:(p==='view'&&r.ent==='board'&&item)?item:null;
     const disc=discBoard?Object.assign({dShowView:p==='view'},{dQs:discBoard.questions.map((q,i)=>({num:String(i+1),text:q.text,textHtml:{__html:mdToHtml(q.text)},heading:discBoard.questions.length>1?'Question '+(i+1)+' of '+discBoard.questions.length:'Question',...this.discussion(discBoard,isFaculty?{name:facultyName,role:'Faculty'}:{name:me.name,role:'Intern'},q.id)}))}):{dShowView:false,dQs:[]};
     return Object.assign({
@@ -1733,7 +1813,7 @@ class Component extends DCLogic {
       mediaPreview:MEDIA_TABS.map(([k,l])=>({label:l,count:String(d[ENT[k].coll].length),onClick:go({page:'media',tab:k})})),
       isListPage:!!lists, lists:lists||[],
       isInsights:p==='insights', insSections, insScope, insDefs, insTeam, insTeams:[...d.teams].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).map(t=>({value:t.id,label:t.name})), onInsTeam:e=>this.setState({insTeam:e.target.value}),
-      isCommentsTab:p==='feedback'&&fbTab==='comments', isDiscTab:p==='feedback'&&fbTab==='discussion',
+      isCommentsTab:p==='feedback'&&fbTab==='comments', isOsTab:p==='feedback'&&fbTab==='orderset', ...fbOs, isDiscTab:p==='feedback'&&fbTab==='discussion',
       dtRows, dtCount:String(dtRows.length)+' comments', dtExportCsv:()=>dtExport('csv'), dtExportXls:()=>dtExport('xls'),
       dtSortTeam:dtSort('team'), dtSortRound:dtSort('round'), dtSortTime:dtSort('time'), dtTeamLbl:'Team'+dtArrow('team'), dtRoundLbl:'Round'+dtArrow('round'), dtTimeLbl:'Posted'+dtArrow('time'), fcCount:fcHasFacets?fcShown.length+' of '+fcBase.length:String(fcBase.length),
       fcFilters:[['all','All'],['unread','Unreplied']].map(([k,l])=>({label:l+(k==='unread'?' ('+unrep.length+')':''),active:fcFilter===k,inactive:fcFilter!==k,onClick:go({page:'feedback',tab:'comments',filter:k})})),
@@ -1778,7 +1858,7 @@ class Component extends DCLogic {
       sOrder:String(step+1), sTitle:cur?cur.title:'', sText:cur?cur.text:'', sTextHtml:{__html:mdToHtml(cur?cur.text:'')},
       sExtras:xm?[]:((cur&&cur.extras)||[]).map(x=>{ const it=(d[MEDIA_COLL[x.type]]||[]).find(y=>y.id===x.id); if(!it) return null; const t=x.type, f=t==='file', u=t==='url', rd=t==='board', qz=t==='quiz'; return {title:it.title,sub:f?it.file:u?it.url:(it.questions||[]).length+' question'+((it.questions||[]).length===1?'':'s'),desc:it.description||'',badge:f?it.file.split('.').pop().toUpperCase():u?'URL':rd?'Round':'Quiz',isFile:f,isUrl:u,isOpen:rd||qz,openLabel:rd?'Open round':'Open quiz',href:it.url||'',onOpen:()=>this.setState({xSel:{pid:cur.id,type:t,id:it.id}}),onDownload:()=>this.saveLocal(it.file)}; }).filter(Boolean), hasExtras:!xm&&!!(cur&&(cur.extras||[]).some(x=>(d[MEDIA_COLL[x.type]]||[]).some(y=>y.id===x.id))),
       viewingExtra:!!xm, onBackExtra:()=>{ this.setState({xSel:null}); window.scrollTo(0,0); },
-      mTypeLabel:m?mediaTypeLabel(mt):'Media', mFile:mt==='file', mUrl:mt==='url', mBoard:mt==='board', mQuiz:mt==='quiz', mNone:!m,
+      mTypeLabel:m?mediaTypeLabel(mt):'Media', mFile:mt==='file', mUrl:mt==='url', mBoard:mt==='board', mQuiz:mt==='quiz'&&!!m&&m.kind!=='orderset', ...osVals, mNone:!m,
       mTitle:m?m.title:'', mDesc:m&&m.description?m.description:'', mFileName:mt==='file'?m.file:'', mExt:mt==='file'?m.file.split('.').pop().toUpperCase():'', mHref:mt==='url'?m.url:'',
       hasReqs:reqVals.length>0, reqs:reqVals, onOpenLink:()=>{ if(cur) this.setState(st=>({opened:{...st.opened,[cur.id]:true}})); },
       onDownload:()=>{ if(cur) this.setState(st=>({opened:{...st.opened,[cur.id]:true}})); this.saveLocal(mt==='file'&&m?m.file:''); },
